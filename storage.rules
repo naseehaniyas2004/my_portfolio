@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Reference Firebase Storage Security Rules for optional Firebase Cloud deployment.
+// Owner email: naseehaniyas2004@gmail.com
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'naseehaniyas2004@gmail.com';
+    }
+
+    function isValidImage() {
+      return request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidPdf() {
+      return request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    match /profile/{fileName} {
+      allow read: if true;
+      allow write: if isOwner() && isValidImage();
+    }
+
+    match /projects/{fileName} {
+      allow read: if true;
+      allow write: if isOwner() && isValidImage();
+    }
+
+    match /certificates/{fileName} {
+      allow read: if true;
+      allow write: if isOwner() && (request.resource == null || isValidImage() || isValidPdf());
+    }
+
+    match /resume/{fileName} {
+      allow read: if true;
+      allow write: if isOwner() && (request.resource == null || isValidPdf());
+    }
+  }
+}

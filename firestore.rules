@@ -1,0 +1,225 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'naseehaniyas2004@gmail.com';
+    }
+
+    function isValidResumeDocument(data) {
+      return data.keys().hasAll([
+          'downloadUrl',
+          'storagePath',
+          'originalName',
+          'contentType',
+          'size',
+          'uploadedBy',
+          'uploadedByEmail',
+          'uploadedAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'downloadUrl',
+          'storagePath',
+          'originalName',
+          'contentType',
+          'size',
+          'uploadedBy',
+          'uploadedByEmail',
+          'uploadedAt',
+          'updatedAt'
+        ])
+        && data.downloadUrl is string
+        && data.downloadUrl.size() >= 16
+        && data.downloadUrl.size() <= 2048
+        && data.downloadUrl.matches('^https://(firebasestorage\\.googleapis\\.com|storage\\.googleapis\\.com)/.*')
+        && data.storagePath is string
+        && data.storagePath.size() >= 8
+        && data.storagePath.size() <= 300
+        && data.storagePath.matches('^resume/[a-zA-Z0-9_.\\-]+\\.pdf$')
+        && data.originalName is string
+        && data.originalName.size() >= 5
+        && data.originalName.size() <= 200
+        && data.contentType is string
+        && data.contentType == 'application/pdf'
+        && data.size is int
+        && data.size > 0
+        && data.size <= 10485760
+        && data.uploadedBy is string
+        && data.uploadedBy.size() >= 1
+        && data.uploadedBy.size() <= 128
+        && data.uploadedBy == request.auth.uid
+        && data.uploadedByEmail is string
+        && data.uploadedByEmail.size() >= 5
+        && data.uploadedByEmail.size() <= 160
+        && data.uploadedByEmail == request.auth.token.email
+        && data.uploadedAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 220));
+    }
+
+    function isValidProjectDocument(data, projectId) {
+      return data.keys().hasAll([
+          'id',
+          'title',
+          'year',
+          'category',
+          'statusLabel',
+          'description',
+          'objectives',
+          'tools',
+          'imageUrl',
+          'iconKey',
+          'githubUrl',
+          'featuredGroup',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'title',
+          'year',
+          'category',
+          'statusLabel',
+          'description',
+          'objectives',
+          'tools',
+          'imageUrl',
+          'iconKey',
+          'githubUrl',
+          'featuredGroup',
+          'ownerUid',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == projectId
+        && data.id.size() >= 3
+        && data.id.size() <= 128
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 140
+        && data.year is string
+        && data.year.size() <= 16
+        && data.category is string
+        && data.category.size() >= 2
+        && data.category.size() <= 80
+        && data.statusLabel is string
+        && data.statusLabel.size() >= 2
+        && data.statusLabel.size() <= 60
+        && data.description is string
+        && data.description.size() >= 10
+        && data.description.size() <= 1000
+        && isValidStringList(data.objectives, 10)
+        && isValidStringList(data.tools, 12)
+        && data.imageUrl is string
+        && data.imageUrl.size() <= 1024
+        && data.iconKey is string
+        && data.iconKey.size() <= 40
+        && data.githubUrl is string
+        && data.githubUrl.size() <= 512
+        && data.featuredGroup is string
+        && data.featuredGroup in ['grid', 'spotlight', 'academic']
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /portfolio/{docId} {
+      allow get: if isValidId(docId) && docId == 'resume';
+      allow list: if false;
+      allow create: if isOwner()
+        && isValidId(docId)
+        && docId == 'resume'
+        && isValidResumeDocument(incoming())
+        && incoming().uploadedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(docId)
+        && docId == 'resume'
+        && isValidResumeDocument(incoming())
+        && incoming().uploadedBy == existing().uploadedBy
+        && incoming().uploadedByEmail == existing().uploadedByEmail
+        && incoming().uploadedAt == existing().uploadedAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'downloadUrl',
+          'storagePath',
+          'originalName',
+          'contentType',
+          'size',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner()
+        && isValidId(docId)
+        && docId == 'resume';
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.featuredGroup in ['grid', 'spotlight', 'academic'];
+      allow create: if isOwner()
+        && isValidId(projectId)
+        && isValidProjectDocument(incoming(), projectId)
+        && incoming().createdAt == request.time;
+      allow update: if isOwner()
+        && isValidId(projectId)
+        && isValidProjectDocument(incoming(), projectId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'year',
+          'category',
+          'statusLabel',
+          'description',
+          'objectives',
+          'tools',
+          'imageUrl',
+          'iconKey',
+          'githubUrl',
+          'featuredGroup',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner()
+        && isValidId(projectId);
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

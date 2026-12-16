@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "ResumeDocument": {
+      "title": "ResumeDocument",
+      "description": "Published original PDF resume metadata referencing the file stored in Firebase Storage.",
+      "type": "object",
+      "properties": {
+        "downloadUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Public download URL returned by Firebase Storage getDownloadURL().",
+          "minLength": 16,
+          "maxLength": 2048,
+          "pattern": "^https://(firebasestorage\\.googleapis\\.com|storage\\.googleapis\\.com)/"
+        },
+        "storagePath": {
+          "type": "string",
+          "description": "Firebase Storage object path under resume/.",
+          "minLength": 8,
+          "maxLength": 300,
+          "pattern": "^resume/[a-zA-Z0-9_.\\-]+\\.pdf$"
+        },
+        "originalName": {
+          "type": "string",
+          "description": "Original PDF filename uploaded by the portfolio owner.",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "contentType": {
+          "type": "string",
+          "enum": ["application/pdf"],
+          "description": "Verified MIME type for the uploaded PDF file."
+        },
+        "size": {
+          "type": "number",
+          "description": "File size in bytes of the original uploaded PDF."
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the portfolio owner who uploaded the PDF.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "uploadedByEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the portfolio owner.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the resume PDF was uploaded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the resume reference was last updated."
+        }
+      },
+      "required": [
+        "downloadUrl",
+        "storagePath",
+        "originalName",
+        "contentType",
+        "size",
+        "uploadedBy",
+        "uploadedByEmail",
+        "uploadedAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectDocument": {
+      "title": "ProjectDocument",
+      "description": "Publicly readable portfolio or academic project entry managed by the verified portfolio owner.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Project document identifier.",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "year": {
+          "type": "string",
+          "description": "Project year label (e.g. 2025, 2026).",
+          "maxLength": 16
+        },
+        "category": {
+          "type": "string",
+          "description": "Project discipline or category.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "statusLabel": {
+          "type": "string",
+          "description": "Project label such as Academic Project or Sample Project Idea.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "description": "Concise project summary.",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "objectives": {
+          "type": "array",
+          "description": "Bounded list of key project objectives (max 10)."
+        },
+        "tools": {
+          "type": "array",
+          "description": "Bounded list of technologies or concepts used (max 12)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional image URL for projects with visual previews.",
+          "maxLength": 1024
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Optional SVG icon key for projects without screenshots.",
+          "maxLength": 40
+        },
+        "githubUrl": {
+          "type": "string",
+          "description": "Optional verified repository URL.",
+          "maxLength": 512
+        },
+        "featuredGroup": {
+          "type": "string",
+          "enum": ["grid", "spotlight", "academic"],
+          "description": "Section grouping inside the Projects section."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the portfolio owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was stored."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "year",
+        "category",
+        "statusLabel",
+        "description",
+        "objectives",
+        "tools",
+        "imageUrl",
+        "iconKey",
+        "githubUrl",
+        "featuredGroup",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio/{docId}": {
+      "schema": { "$ref": "#/entities/ResumeDocument" },
+      "description": "Publicly readable portfolio resume metadata document (portfolio/resume), writable only by the verified portfolio owner."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDocument" },
+      "description": "Publicly readable portfolio and academic project cards, writable only by the verified portfolio owner."
+    }
+  }
+}

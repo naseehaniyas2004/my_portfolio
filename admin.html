@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Owner Admin Dashboard — Naseeha Niyas</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body class="admin-shell">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <a href="/index.html" class="brand-lockup">
+          <span class="brand-logo">NN</span>
+          <span class="brand-text">
+            <span class="brand-name">Naseeha Niyas</span>
+            <span class="brand-subtitle">Owner Admin Dashboard</span>
+          </span>
+        </a>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            id="theme-toggle"
+            class="btn-icon"
+            aria-label="Toggle dark or light theme"
+            title="Switch theme"
+          >
+            <span id="theme-icon"></span>
+          </button>
+
+          <a href="/index.html" class="btn btn-secondary btn-sm">View Portfolio</a>
+          <button type="button" id="logout-btn" class="btn btn-primary btn-sm" style="display: none;">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Owner Login Screen -->
+    <main id="login-view" class="login-wrapper">
+      <section class="login-card" aria-labelledby="login-heading">
+        <div class="login-header">
+          <span class="section-kicker">Owner Access Only</span>
+          <h1 id="login-heading">Admin Sign In</h1>
+          <p>Authorized access for Naseeha Niyas to manage projects, certificates, resume, profile, and inbox.</p>
+        </div>
+
+        <div id="temp-password-notice" class="demo-warning-box" style="display: none;">
+          <span class="demo-warning-title">TEMPORARY DEMO PASSWORD – CHANGE BEFORE PRODUCTION</span>
+          Replace the initial local/demo credential inside Admin Settings immediately after signing in.
+        </div>
+
+        <form id="admin-login-form" novalidate style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="form-field">
+            <label for="admin-email">Admin Email</label>
+            <input
+              type="email"
+              id="admin-email"
+              name="email"
+              value="naseehaniyas2004@gmail.com"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="admin-password">Password</label>
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="admin-password"
+                name="password"
+                placeholder="Enter administrator password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="toggle-login-pw"
+                class="password-toggle-btn"
+                aria-label="Show password"
+                title="Show or hide password"
+              ></button>
+            </div>
+          </div>
+
+          <div id="login-error-msg" class="form-status error" role="alert" style="min-height: 20px;"></div>
+
+          <div class="login-footer-actions">
+            <button type="button" id="forgot-pw-btn" class="link-btn">Forgot Password?</button>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary">Login</button>
+          </div>
+        </form>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" id="google-login-btn" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+            Sign in with Google (Firebase Owner Access)
+          </button>
+          <span style="font-size: 12px; color: var(--text-muted); text-align: center;">
+            Required for uploading or deleting PDFs in Firebase Storage &amp; Firestore.
+          </span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Authenticated Admin Workspace -->
+    <main id="dashboard-view" class="admin-workspace" style="display: none;">
+      <aside class="admin-sidebar" aria-label="Admin Sections">
+        <button type="button" class="admin-nav-btn active" data-tab="overview">
+          <span>Overview</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="projects">
+          <span>Projects</span>
+          <span class="nav-count" id="nav-count-projects">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="certificates">
+          <span>Certificates</span>
+          <span class="nav-count" id="nav-count-certs">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="resume">
+          <span>Resume PDF</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="profile">
+          <span>Profile</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="messages">
+          <span>Messages</span>
+          <span class="nav-count" id="nav-count-unread">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="settings">
+          <span>Security Settings</span>
+        </button>
+      </aside>
+
+      <div class="admin-main">
+        <div id="dashboard-temp-warning" class="demo-warning-box" style="display: none;">
+          <span class="demo-warning-title">TEMPORARY DEMO PASSWORD – CHANGE BEFORE PRODUCTION</span>
+          You are currently using the initial local/demo password. Open <strong>Security Settings</strong> to set a new private password before deploying.
+        </div>
+
+        <!-- Overview Panel -->
+        <section class="admin-panel active" id="panel-overview">
+          <div class="panel-header">
+            <h2>Dashboard Overview</h2>
+            <span class="section-kicker" id="admin-owner-email">naseehaniyas2004@gmail.com</span>
+          </div>
+
+          <div class="admin-kpi-grid">
+            <article class="admin-kpi-card">
+              <span class="num" id="kpi-projects">0</span>
+              <span class="lbl">Total Projects</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="num" id="kpi-certificates">0</span>
+              <span class="lbl">Total Certificates</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="num" id="kpi-resume">None</span>
+              <span class="lbl">Resume Status</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="num" id="kpi-messages">0</span>
+              <span class="lbl">Total Messages</span>
+            </article>
+            <article class="admin-kpi-card">
+              <span class="num" id="kpi-unread">0</span>
+              <span class="lbl">Unread Messages</span>
+            </article>
+          </div>
+
+          <div class="admin-card">
+            <h3 style="margin: 0 0 12px; font-family: 'Outfit', sans-serif;">Recent Direct Messages</h3>
+            <div id="overview-recent-messages" class="admin-list"></div>
+          </div>
+        </section>
+
+        <!-- Projects Panel -->
+        <section class="admin-panel" id="panel-projects">
+          <div class="panel-header">
+            <h2>Project Management</h2>
+            <button type="button" id="add-project-btn" class="btn btn-primary btn-sm">Add Project</button>
+          </div>
+          <div id="admin-projects-list" class="admin-list"></div>
+        </section>
+
+        <!-- Certificates Panel -->
+        <section class="admin-panel" id="panel-certificates">
+          <div class="panel-header">
+            <h2>Certificate Management</h2>
+            <button type="button" id="add-cert-btn" class="btn btn-primary btn-sm">Upload Certificate</button>
+          </div>
+          <div id="admin-certs-list" class="admin-list"></div>
+        </section>
+
+        <!-- Resume Panel -->
+        <section class="admin-panel" id="panel-resume">
+          <div class="panel-header">
+            <h2>Resume PDF Management</h2>
+          </div>
+          <div class="admin-card">
+            <div id="firebase-auth-box" class="demo-warning-box" style="margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+              <div>
+                <span class="demo-warning-title" id="firebase-auth-title">FIREBASE STORAGE &amp; FIRESTORE CONNECTION</span>
+                <span id="firebase-auth-status">Checking Google authentication...</span>
+              </div>
+              <button type="button" id="connect-firebase-btn" class="btn btn-secondary btn-sm">
+                Connect Google (Firebase)
+              </button>
+            </div>
+            <div id="admin-resume-status" style="margin-bottom: 18px; color: var(--text-secondary);"></div>
+            <div class="file-drop-row">
+              <input type="file" id="resume-file-input" accept="application/pdf,.pdf" style="display: none;" />
+              <button type="button" id="upload-resume-btn" class="btn btn-primary btn-sm">
+                Upload / Replace Resume PDF
+              </button>
+              <button type="button" id="admin-preview-resume" class="btn btn-secondary btn-sm" style="display: none;">
+                Preview Published Resume
+              </button>
+              <button type="button" id="admin-download-resume" class="btn btn-secondary btn-sm" style="display: none;">
+                Download Published Resume
+              </button>
+              <button type="button" id="delete-resume-btn" class="btn btn-danger btn-sm" style="display: none;">
+                Delete Resume
+              </button>
+            </div>
+            <p style="margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted);">
+              Your original PDF file is uploaded directly to Firebase Storage via uploadBytes(), and its download URL and storage path are stored in Firestore without modifying or regenerating your CV.
+            </p>
+          </div>
+        </section>
+
+        <!-- Profile Panel -->
+        <section class="admin-panel" id="panel-profile">
+          <div class="panel-header">
+            <h2>Profile Management</h2>
+          </div>
+          <div class="admin-card">
+            <form id="profile-form" style="display: flex; flex-direction: column; gap: 18px;">
+              <div class="file-drop-row">
+                <img id="admin-profile-preview" src="/assets/aistudio/WhatsApp_Image_2026-12-14_at_9.35.22_PM_e5d258b0.jpeg" alt="Profile Preview" class="preview-avatar" />
+                <div>
+                  <input type="file" id="profile-photo-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" style="display: none;" />
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <button type="button" id="upload-profile-photo-btn" class="btn btn-secondary btn-sm">
+                      Upload / Change Profile Photo
+                    </button>
+                    <button type="button" id="delete-profile-photo-btn" class="btn btn-danger btn-sm" style="display: none;">
+                      Delete Profile Photo
+                    </button>
+                  </div>
+                  <p id="profile-photo-status" style="margin: 8px 0 0; font-size: 12.5px; color: var(--text-muted);">
+                    Supports JPG, JPEG, PNG, or WEBP up to 10 MB.
+                  </p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="prof-name">Full Name</label>
+                  <input type="text" id="prof-name" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-title">Professional Title</label>
+                  <input type="text" id="prof-title" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-hero-subtitle">Hero Role Line</label>
+                  <input type="text" id="prof-hero-subtitle" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-badge-text">Hero Kicker</label>
+                  <input type="text" id="prof-badge-text" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-top-badge">Profile Card Top Badge</label>
+                  <input type="text" id="prof-top-badge" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-bottom-badge">Profile Card Bottom Badge</label>
+                  <input type="text" id="prof-bottom-badge" required />
+                </div>
+                <div class="form-field full">
+                  <label for="prof-intro">Hero Introduction</label>
+                  <textarea id="prof-intro" rows="3" required></textarea>
+                </div>
+                <div class="form-field full">
+                  <label for="prof-about">About Summary</label>
+                  <textarea id="prof-about" rows="3" required></textarea>
+                </div>
+                <div class="form-field">
+                  <label for="prof-email">Contact Email</label>
+                  <input type="email" id="prof-email" required />
+                </div>
+                <div class="form-field">
+                  <label for="prof-linkedin">LinkedIn URL</label>
+                  <input type="url" id="prof-linkedin" required />
+                </div>
+                <div class="form-field full">
+                  <label for="prof-github">GitHub URL</label>
+                  <input type="url" id="prof-github" required />
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Messages Inbox Panel -->
+        <section class="admin-panel" id="panel-messages">
+          <div class="panel-header">
+            <h2>Direct Messages Inbox</h2>
+          </div>
+          <div id="admin-messages-list" class="admin-list"></div>
+        </section>
+
+        <!-- Security Settings Panel -->
+        <section class="admin-panel" id="panel-settings">
+          <div class="panel-header">
+            <h2>Security &amp; Password Settings</h2>
+          </div>
+
+          <div class="admin-card" style="max-width: 560px;">
+            <div id="settings-temp-warning" class="demo-warning-box" style="display: none; margin-bottom: 18px;">
+              <span class="demo-warning-title">TEMPORARY DEMO PASSWORD – CHANGE BEFORE PRODUCTION</span>
+              Update your password below to secure your Admin Dashboard before publishing online.
+            </div>
+
+            <form id="change-password-form" style="display: flex; flex-direction: column; gap: 16px;">
+              <div class="form-field">
+                <label for="cp-current">Current Password</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="cp-current" required autocomplete="current-password" />
+                  <button type="button" class="password-toggle-btn" data-toggle-pw="cp-current" aria-label="Show current password"></button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="cp-new">New Password (minimum 8 characters)</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="cp-new" required minlength="8" autocomplete="new-password" />
+                  <button type="button" class="password-toggle-btn" data-toggle-pw="cp-new" aria-label="Show new password"></button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="cp-confirm">Confirm New Password</label>
+                <div class="password-input-wrap">
+                  <input type="password" id="cp-confirm" required minlength="8" autocomplete="new-password" />
+                  <button type="button" class="password-toggle-btn" data-toggle-pw="cp-confirm" aria-label="Show confirm password"></button>
+                </div>
+              </div>
+
+              <div id="cp-status" class="form-status" role="status"></div>
+
+              <div>
+                <button type="submit" class="btn btn-primary">Update Password</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Admin Modal (Edit Project / Add Certificate / Forgot Password / Confirm Delete / Read Message) -->
+    <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <span class="section-kicker" id="admin-modal-kicker">Admin Action</span>
+            <h3 id="admin-modal-title">Modal</h3>
+          </div>
+          <button type="button" id="admin-modal-close" class="btn-icon" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div id="admin-modal-body"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

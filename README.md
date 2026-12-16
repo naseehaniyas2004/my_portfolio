@@ -26,15 +26,6 @@ A clean, dark charcoal and silver-grey Data Analyst portfolio and Owner Admin Da
    - Portfolio: `http://localhost:3000`
    - Owner Admin Dashboard: `http://localhost:3000/admin.html`
 
-### Initial Demo Admin Login
-
-- **Admin Email**: `naseehaniyas2004@gmail.com`
-- **Initial Temporary Demo Password**: `Naseeha@123` *(TEMPORARY DEMO PASSWORD – CHANGE BEFORE PRODUCTION)*
-
-Sign in at `/admin.html`, then open **Security Settings** to change the password immediately before deploying online.
-
----
-
 ## Environment Variables & Security
 
 - `SESSION_SECRET`: Used exclusively on the server to sign admin session tokens. Never expose it in frontend JavaScript or commit it to source control. If omitted locally, the server generates a secure random 32-byte secret in memory.
